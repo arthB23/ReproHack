@@ -4,6 +4,7 @@ library(dplyr)
 library(tibble)
 library(ggplot2)
 library(ggVennDiagram)
+library(ggrepel)
 
 samples <- read.csv("samples.csv", stringsAsFactors = FALSE)
 files <- file.path("quant", samples$sample, "quant.sf")
@@ -14,15 +15,11 @@ samples$group <- factor(paste(samples$day, samples$condition, sep = "_"))
 rownames(samples) <- samples$sample
 
 tx2gene <- read.csv("Index/tx2gene.csv", stringsAsFactors = FALSE)
+
 txi <- tximport(files,
-                type = "salmon", 
-                tx2gene = tx2gene,
-                ignoreTxVersion = TRUE,
-                dropInfReps=TRUE)
-#txi <- tximport(files,
-                #type = "salmon",
-                #txOut = TRUE,
-                #dropInfReps = TRUE)
+                type = "salmon",
+                txOut = TRUE,
+                dropInfReps = TRUE)
 
 dds <- DESeqDataSetFromTximport(txi, colData = samples, design = ~ group)
 dds <- dds[rowSums(counts(dds)) >= 10, ]
@@ -47,19 +44,19 @@ write.csv(res_day33,
           row.names = FALSE)
 
 up_day11 <- res_day11 %>%
-  filter(!is.na(padj), pvalue < 0.05, log2FoldChange > 1.5) %>%
+  filter(!is.na(padj), padj < 0.05, log2FoldChange > 1.5) %>%
   pull(gene_id)
 
 down_day11 <- res_day11 %>%
-  filter(!is.na(padj), pvalue < 0.05, log2FoldChange < -1.5) %>%
+  filter(!is.na(padj), padj < 0.05, log2FoldChange < -1.5) %>%
   pull(gene_id)
 
 up_day33 <- res_day33 %>%
-  filter(!is.na(padj), pvalue < 0.05, log2FoldChange > 1.5) %>%
+  filter(!is.na(padj), padj < 0.05, log2FoldChange > 1.5) %>%
   pull(gene_id)
 
 down_day33 <- res_day33 %>%
-  filter(!is.na(padj), pvalue < 0.05, log2FoldChange < -1.5) %>%
+  filter(!is.na(padj), padj < 0.05, log2FoldChange < -1.5) %>%
   pull(gene_id)
 
 cat(sprintf("Day 11 -> Up: %d | Down: %d\n", length(up_day11), length(down_day11)))
@@ -82,4 +79,43 @@ p <- ggVennDiagram(venn_list, label_alpha = 0, set_size = 3.8) +
 
 ggsave("results/venn_acute_vs_chronic.pdf", plot = p, width = 8, height = 6)
 ggsave("results/venn_acute_vs_chronic.png", plot = p, width = 8, height = 6, dpi = 300)
+
+#Volcano plot
+jours <- c("day11", "day33")
+res_list  <- list(day11 = res_day11, day33 = res_day33)
+up_list   <- list(day11 = up_day11,  day33 = up_day33)
+down_list <- list(day11 = down_day11, day33 = down_day33)
+titres    <- c(day11 = "Day 11 (acute) : infected vs control",
+               day33 = "Day 33 (chronic) : infected vs control")
+
+for (i in seq_along(jours)) {
+  j <- jours[i]
+
+  df <- res_list[[j]]
+  df <- df[!is.na(df[["padj"]]), ]
+
+  df[["categorie"]] <- "NS"
+  df[["categorie"]][df[["gene_id"]] %in% up_list[[j]]]   <- "Up"
+  df[["categorie"]][df[["gene_id"]] %in% down_list[[j]]] <- "Down"
+  df[["categorie"]] <- factor(df[["categorie"]], levels = c("Down", "NS", "Up"))
+
+  df[["neg_log10_p"]] <- -log10(df[["padj"]])
+
+  p_vol <- ggplot(df, aes(x = log2FoldChange, y = neg_log10_p, color = categorie)) +
+    geom_point(alpha = 0.6, size = 1.3) +
+    geom_vline(xintercept = c(-1.5, 1.5), linetype = "dashed", color = "grey40") +
+    geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
+    geom_text_repel(data = sig, aes(label = gene_id),
+                    size = 3, max.overlaps = Inf, show.legend = FALSE) +
+    scale_color_manual(values = c(Down = "blue", NS = "grey70", Up = "red"),
+                       labels = c(Down = paste0("Down (", length(down_list[[j]]), ")"),
+                                  NS   = "NS",
+                                  Up   = paste0("Up (", length(up_list[[j]]), ")"))) +
+    labs(title = titres[[j]], x = "log2 Fold Change", y = "-log10(padj)", color = NULL) +
+    theme_bw() +
+    theme(plot.title = element_text(hjust = 0.5))
+
+  ggsave(paste0("results/volcano_", j, ".png"), plot = p_vol,
+         width = 7, height = 6, dpi = 300)
+}
 
