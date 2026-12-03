@@ -118,27 +118,27 @@ for (i in seq_along(jours)) {
 }
 
 #day 33 vs day 11 inf
-#res_inf <- as.data.frame(results(dds, contrast = c("group", "day33_infected", "day11_infected")))
-#res_inf[["gene_id"]] <- rownames(res_inf)
-#res_inf <- res_inf[!is.na(res_inf[["padj"]]), ]
+res_inf <- as.data.frame(results(dds, contrast = c("group", "day33_infected", "day11_infected")))
+res_inf[["gene_id"]] <- rownames(res_inf)
+res_inf <- res_inf[!is.na(res_inf[["padj"]]), ]
 
-#res_inf[["categorie"]] <- "NS"
-#res_inf[["categorie"]][res_inf[["pvalue"]] < 0.05 & res_inf[["log2FoldChange"]] > 1.5]  <- "Up day33"
-#res_inf[["categorie"]][res_inf[["pvalue"]] < 0.05 & res_inf[["log2FoldChange"]] < -1.5] <- "Up day11"
-#res_inf[["categorie"]] <- factor(res_inf[["categorie"]], levels = c("Up day11", "NS", "Up day33"))
+res_inf[["categorie"]] <- "NS"
+res_inf[["categorie"]][res_inf[["pvalue"]] < 0.05 & res_inf[["log2FoldChange"]] > 1.5]  <- "Up day33"
+res_inf[["categorie"]][res_inf[["pvalue"]] < 0.05 & res_inf[["log2FoldChange"]] < -1.5] <- "Up day11"
+res_inf[["categorie"]] <- factor(res_inf[["categorie"]], levels = c("Up day11", "NS", "Up day33"))
 
-#res_inf[["neg_log10_p"]] <- -log10(res_inf[["pvalue"]])
+res_inf[["neg_log10_p"]] <- -log10(res_inf[["pvalue"]])
 
-#p_vol_inf <- ggplot(res_inf, aes(x = log2FoldChange, y = neg_log10_p, color = categorie)) +
-  #geom_point(alpha = 0.6, size = 1.3) +
-  #geom_vline(xintercept = c(-1.5, 1.5), linetype = "dashed", color = "grey40") +
-  #geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
-  #scale_color_manual(values = c("Up day11" = "blue", NS = "grey70", "Up day33" = "red")) +
-  #labs(title = "Infected : day 33 vs day 11",
-       #x = "log2 Fold Change (day33 / day11)", y = "-log10(p-value)", color = NULL) +
-  #theme_bw() +
-  #theme(plot.title = element_text(hjust = 0.5))
+p_vol_inf <- ggplot(res_inf, aes(x = log2FoldChange, y = neg_log10_p, color = categorie)) +
+  geom_point(alpha = 0.6, size = 1.3) +
+  geom_vline(xintercept = c(-1.5, 1.5), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
+  scale_color_manual(values = c("Up day11" = "blue", NS = "grey70", "Up day33" = "red")) +
+  labs(title = "Infected : day 33 vs day 11",
+       x = "log2 Fold Change (day33 / day11)", y = "-log10(p-value)", color = NULL) +
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5))
 
-#ggsave("results/volcano_day33_vs_day11.png", plot = p_vol_inf, width = 7, height = 6, dpi = 300)
+ggsave("results/volcano_day33_vs_day11.png", plot = p_vol_inf, width = 7, height = 6, dpi = 300)
 
 
