@@ -103,8 +103,8 @@ rule kegg_translation:
     container: "docker://evolbioinfo/ubuntu:v24.04"
     shell:
         """
-        wget -q -O {output.links} https://rest.kegg.jp/link/sao/path:sao03010 2> {log}
-        wget -q -O - https://rest.kegg.jp/link/sao/path:sao00970 >> {output.links} 2>> {log}
+        wget -q -O data/kegg/sao00001.keg https://rest.kegg.jp/get/br:sao00001 2> {log}
+        awk -f scripts/kegg_extract.awk data/kegg/sao00001.keg > {output.links}
         wget -q -O {output.genes} https://rest.kegg.jp/list/sao 2>> {log}
         """
 
@@ -115,12 +115,13 @@ rule fig3c:
         genes="data/kegg/sao_genes.tsv"
     output:
         pdf="results/MA_plot_translation.pdf",
-        tsv="results/translation_genes.tsv"
+        tsv="results/translation_genes.tsv",
+        bis="results/MA_plot_translation_echelle_article.pdf"
     log: "logs/fig3c.log"
     container: "containers/deseq2.img"
     shell:
         """
-        Rscript scripts/fig3c.R {input.res} {input.links} {input.genes} {output.pdf} {output.tsv} > {log} 2>&1
+        Rscript scripts/fig3c.R {input.res} {input.links} {input.genes} {output.pdf} {output.tsv} {output.bis} > {log} 2>&1
         """
 
 rule pca:

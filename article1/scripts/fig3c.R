@@ -30,3 +30,7 @@ p <- ggplot(tr, aes(x = log2(baseMean), y = log2FoldChange)) +
   theme_bw()
 ggsave(args[4], p, width = 8, height = 6)
 cat("Genes :", nrow(tr), "| facteurs trouves :", sum(tr$symbol %in% facteurs), "\n")
+p_bis <- p +
+  scale_x_continuous(limits = c(0, 20), breaks = seq(0, 20, 2)) +
+  scale_y_continuous(limits = c(-6, 5), breaks = seq(-6, 5, 1))
+ggsave(args[6], p_bis, width = 7, height = 7)
