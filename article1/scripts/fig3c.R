@@ -19,11 +19,19 @@ tr$significatif <- !is.na(tr$padj) & tr$padj < 0.05
 tr$synthetase <- tr$Geneid %in% synth_ids
 write.table(tr, args[5], sep = "\t", quote = FALSE, row.names = FALSE)
 
+lab <- data.frame(symbol = c("frr", "infA", "tsf", "infC", "infB", "pth"),
+                  dx = c(-1.5, -0.8, 1.8, 2.5, 2.2, -1.2),
+                  dy = c( 1.8,  1.9, 0.5, -0.4, -0.7, -0.6),
+                  hj = c( 0.5,  0.5, 0,    0,    0,    1))
+lab <- merge(lab, data.frame(symbol = tr$symbol, x = log2(tr$baseMean), y = tr$log2FoldChange))
+lab$lx <- lab$x + lab$dx
+lab$ly <- lab$y + lab$dy
 p <- ggplot(tr, aes(x = log2(baseMean), y = log2FoldChange)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   geom_point(aes(colour = significatif), size = 2.5) +
   geom_point(data = tr[tr$synthetase, ], shape = 21, colour = "black", fill = NA, size = 3.5, stroke = 1.2) +
-  geom_text(data = tr[tr$symbol %in% facteurs, ], aes(label = symbol), fontface = "italic", size = 5, vjust = -0.9) +
+    geom_segment(data = lab, aes(x = lx, y = ly, xend = x, yend = y), inherit.aes = FALSE, linewidth = 0.8) +
+  geom_text(data = lab, aes(x = lx, y = ly, label = symbol, hjust = hj), inherit.aes = FALSE, fontface = "italic", size = 5, vjust = -0.3) + 
   scale_colour_manual(values = c("FALSE" = "grey60", "TRUE" = "red"), labels = c("padj >= 0.05", "padj < 0.05")) +
   labs(title = "Genes de la traduction : persisters vs controles", x = "log2(expression moyenne)",
        y = "log2 fold change", colour = "", caption = "Cercles noirs : ARNt-synthetases") +
