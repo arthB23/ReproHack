@@ -1,0 +1,5 @@
+Bootstrap: docker
+From: quay.io/biocontainers/bioconductor-deseq2:1.16.1--r3.4.1_3
+
+%runscript
+    exec Rscript "$@"

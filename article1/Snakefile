@@ -90,7 +90,7 @@ rule deseq2:
         "results/deseq2_results.tsv",
         "results/MA_plot_all_genes.pdf"
     log: "logs/deseq2.log"
-    container: "containers/deseq2.img"
+    container: "containers/deseq2_1.16.1.img"
     shell:
         """
         Rscript scripts/deseq2.R {input} results > {log} 2>&1
