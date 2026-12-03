@@ -1,0 +1,5 @@
+Bootstrap: docker
+From: quay.io/biocontainers/cutadapt:1.11--py35_0
+
+%runscript
+    exec cutadapt "$@"
