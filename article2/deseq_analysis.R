@@ -37,9 +37,9 @@ res_day33 <- results(dds, contrast = c("group", "day33_infected", "day33_control
 
 dir.create("results", showWarnings = FALSE)
 write.csv(res_day11,
-          "results/DESeq2_day11_infected_vs_control.csv", 
+          "results/DESeq2_day11_infected_vs_control.csv",
           row.names = FALSE)
-write.csv(res_day33, 
+write.csv(res_day33,
           "results/DESeq2_day33_infected_vs_control.csv",
           row.names = FALSE)
 
@@ -130,15 +130,41 @@ res_inf[["categorie"]] <- factor(res_inf[["categorie"]], levels = c("Up day11", 
 res_inf[["neg_log10_p"]] <- -log10(res_inf[["pvalue"]])
 
 p_vol_inf <- ggplot(res_inf, aes(x = log2FoldChange, y = neg_log10_p, color = categorie)) +
-  geom_point(alpha = 0.6, size = 1.3) +
-  geom_vline(xintercept = c(-1.5, 1.5), linetype = "dashed", color = "grey40") +
-  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
-  scale_color_manual(values = c("Up day11" = "blue", NS = "grey70", "Up day33" = "red")) +
-  labs(title = "Infected : day 33 vs day 11",
-       x = "log2 Fold Change (day33 / day11)", y = "-log10(p-value)", color = NULL) +
-  theme_bw() +
-  theme(plot.title = element_text(hjust = 0.5))
+ geom_point(alpha = 0.6, size = 1.3) +
+ geom_vline(xintercept = c(-1.5, 1.5), linetype = "dashed", color = "grey40") +
+ geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
+ scale_color_manual(values = c("Up day11" = "blue", NS = "grey70", "Up day33" = "red")) +
+ labs(title = "Infected : day 33 vs day 11",
+     x = "log2 Fold Change (day33 / day11)", y = "-log10(p-value)", color = NULL) +
+ theme_bw() +
+ theme(plot.title = element_text(hjust = 0.5))
 
 ggsave("results/volcano_day33_vs_day11.png", plot = p_vol_inf, width = 7, height = 6, dpi = 300)
 
+# PCA
+
+vsd <- vst(dds, blind = TRUE)
+pca_data <- plotPCA(vsd, intgroup =  c("day", "condition"), returnData = TRUE)
+percent_var <- round(100 * attr(pca_data, "percentVar"))
+
+p_pca <- ggplot(pca_data, aes(x = PC1, y = PC2, color = condition, shape = day)) +
+	geom_point(size = 4, alpha = 0.9) +
+	geom_text(aes(label = name), vjust = -1, size = 3, show.legend = FALSE) +
+	scale_color_manual(values = c("control" = "#377EB8", "infected" = "#E41A1C")) +
+	scale_x_continuous(expand = expansion(mult = 0.15)) +
+	scale_y_continuous(expand = expansion(mult = 0.15)) +
+	labs(
+	     title = "PCA of RNA-Seq Samples (VST-transformed counts)",
+	     x = paste0("PC1: ", percent_var[1], "% variance"),
+	     y = paste0("PC2: ", percent_var[2], "% variance"),
+	     color = "Condition",
+	     shape = "Timepoint"
+	) +
+	theme_bw() +
+	theme(
+	      plot.title = element_text(hjust = 0.5),
+	      plot.background = element_rect(fill = "white", color = NA)
+	)
+
+ggsave("results/pca_samples.png", plot = p_pca, width = 8, height = 6, dpi = 300, bg = "white")
 

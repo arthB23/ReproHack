@@ -11,7 +11,8 @@ rule all:
     expand("quant/{sample}/quant.sf", sample=SAMPLES),
     "results/DESeq2_day11_infected_vs_control.csv",
     "results/DESeq2_day33_infected_vs_control.csv",
-    "results/venn_acute_vs_chronic.png"
+    "results/venn_acute_vs_chronic.png",
+    "results/pca_samples.png"
 
 rule download_and_compress:
   output:
@@ -110,7 +111,7 @@ rule salmon_index:
     """
 
 rule salmon_quant:
-  input: 
+  input:
     index = rules.salmon_index.output,
     r1 = rules.trimmomatic.output.r1_paired,
     r2 = rules.trimmomatic.output.r2_paired
@@ -149,7 +150,8 @@ rule deseq2:
     res11 = "results/DESeq2_day11_infected_vs_control.csv",
     res33 = "results/DESeq2_day33_infected_vs_control.csv",
     venn_pdf = "results/venn_acute_vs_chronic.pdf",
-    venn_png = "results/venn_acute_vs_chronic.png"
+    venn_png = "results/venn_acute_vs_chronic.png",
+    pca_png = "results/pca_samples.png"
   conda:
     "envs/deseq2.yaml"
   shell:
