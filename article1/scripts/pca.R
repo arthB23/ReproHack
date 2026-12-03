@@ -22,5 +22,6 @@ p <- ggplot(pca, aes(PC1, PC2, colour = condition)) +
   geom_text(aes(label = name), vjust = -1, size = 3, show.legend = FALSE) +
   labs(x = paste0("PC1 (", var[1], " %)"), y = paste0("PC2 (", var[2], " %)"),
        title = "ACP des 6 echantillons") +
-  theme_bw()
-ggsave(args[2], p, width = 7, height = 5)
+       scale_x_continuous(expand = expansion(mult = 0.2)) +
+       theme_bw()
+  ggsave(args[2], p, width = 7, height = 5)
