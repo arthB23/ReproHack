@@ -1,25 +1,19 @@
- Here you should add the commands to reproduce the VM everytime
+#!/bin/bash
+# Installation des outils sur une VM IFB vierge (Ubuntu). A lancer une seule fois, avant run.sh.
+set -e
 
-#Init VM
+# Apptainer (conteneurs) depuis son depot officiel
 sudo add-apt-repository -y ppa:apptainer/ppa
 sudo apt update
-sudo apt install -y openjdk-21-jdk apptainer pipx graphviz
+sudo apt install -y apptainer pipx graphviz
 
+# Snakemake, version utilisee dans le rapport
 pipx ensurepath
-pipx install snakemake
-pipx install damona
+pipx install snakemake==9.27.2
 
-source ~/.bashrc 
+# Rendre snakemake utilisable tout de suite, sans se reconnecter
+export PATH="$HOME/.local/bin:$PATH"
 
-exit 
-
-# relaunch ssh
-damona
-damona search sra
-mkdir -p ~/test_download && cd ~/test_download
-apptainer pull sratoolkit.img https://zenodo.org/record/10894351/files/sratoolkit_3.1.0.img
-apptainer exec sratoolkit.img fasterq-dump --threads 4 --progress SRR10379726
-ls -lh
-
-# .img creation 
-apptainer build containers/bowtie_0.12.7.img containers/Singularity.bowtie_0.12.7
+# Verification
+apptainer --version
+snakemake --version
