@@ -91,10 +91,10 @@ rule preindex:
   output:
     "Index/transcripts.fa"
   conda:
-    "envs/agat.yaml"
+    "envs/gffread.yaml"
   shell:
     """
-    agat_sp_extract_sequences.pl -g {input.annot} -f {input.ref} -t exon --merge -o {output}
+    gffread {input.annot} -g {input.ref} -w {output}
     """
 
 rule salmon_index:
